@@ -108,7 +108,7 @@ class RecruitmentPostCreateTest(RecruitmentTestCase):
             "title": "새 프로젝트",
             "description": "설명",
             "opensource_ids": [self.langchain.pk],
-            "roles": ["FRONTEND"],
+            "roles": [{"role": "FRONTEND", "max_count": 2}],
         }, format="json")
         self.assertEqual(res.status_code, status.HTTP_201_CREATED)
 
@@ -117,7 +117,7 @@ class RecruitmentPostCreateTest(RecruitmentTestCase):
             "title": "새 프로젝트",
             "description": "설명",
             "opensource_ids": [self.langchain.pk],
-            "roles": ["FRONTEND"],
+            "roles": [{"role": "FRONTEND", "max_count": 2}],
         }, format="json")
         self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN)
 

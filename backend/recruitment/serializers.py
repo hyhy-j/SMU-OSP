@@ -14,7 +14,7 @@ from .models import (
 class RecruitmentPostRoleSerializer(ModelSerializer):
     class Meta:
         model = RecruitmentPostRole
-        fields = ("role",)
+        fields = ("role", "max_count")
 
 
 class RecruitmentPostListSerializer(ModelSerializer):
@@ -30,6 +30,7 @@ class RecruitmentPostListSerializer(ModelSerializer):
             "title",
             "description",
             "status",
+            "deadline",
             "open_sources",
             "roles",
             "created_at",
@@ -41,12 +42,12 @@ class RecruitmentPostCreateSerializer(ModelSerializer):
         child=serializers.IntegerField(), write_only=True
     )
     roles = serializers.ListField(
-        child=serializers.CharField(), write_only=True
+        child=serializers.DictField(), write_only=True
     )
 
     class Meta:
         model = RecruitmentPost
-        fields = ("title", "description", "opensource_ids", "roles")
+        fields = ("title", "description", "deadline", "opensource_ids", "roles")
 
     def create(self, validated_data):
         opensource_ids = validated_data.pop("opensource_ids")
@@ -57,8 +58,12 @@ class RecruitmentPostCreateSerializer(ModelSerializer):
         for oid in opensource_ids:
             RecruitmentPostOpenSource.objects.create(post=post, opensource_id=oid)
 
-        for role in roles:
-            RecruitmentPostRole.objects.create(post=post, role=role)
+        for role_data in roles:
+            RecruitmentPostRole.objects.create(
+                post=post,
+                role=role_data["role"],
+                max_count=role_data.get("max_count", 1),
+            )
 
         return post
 
