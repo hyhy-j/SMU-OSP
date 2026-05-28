@@ -68,7 +68,7 @@ class ProjectApplicationSerializer(ModelSerializer):
 
     class Meta:
         model = ProjectApplication
-        fields = ("id", "applicant", "message", "status", "created_at")
+        fields = ("id", "applicant", "role", "message", "status", "created_at")
 
 
 class ProjectMemberSerializer(ModelSerializer):

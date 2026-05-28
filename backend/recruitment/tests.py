@@ -129,17 +129,27 @@ class ProjectApplicationTest(RecruitmentTestCase):
         self.client.force_authenticate(user=self.applicant)
         res = self.client.post(
             f"/api/v1/recruitment/{self.post.pk}/applications/",
-            {"message": "함께하고 싶습니다."},
+            {"role": "BACKEND", "message": "함께하고 싶습니다."},
             format="json",
         )
         self.assertEqual(res.status_code, status.HTTP_201_CREATED)
         self.assertEqual(res.data["status"], "PENDING")
+        self.assertEqual(res.data["role"], "BACKEND")
+
+    def test_역할_없이_지원_불가(self):
+        self.client.force_authenticate(user=self.applicant)
+        res = self.client.post(
+            f"/api/v1/recruitment/{self.post.pk}/applications/",
+            {"message": "역할 없이 지원"},
+            format="json",
+        )
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_본인_게시글_지원_불가(self):
         self.client.force_authenticate(user=self.author)
         res = self.client.post(
             f"/api/v1/recruitment/{self.post.pk}/applications/",
-            {"message": "내 글에 지원"},
+            {"role": "BACKEND", "message": "내 글에 지원"},
             format="json",
         )
         self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
@@ -148,12 +158,12 @@ class ProjectApplicationTest(RecruitmentTestCase):
         self.client.force_authenticate(user=self.applicant)
         self.client.post(
             f"/api/v1/recruitment/{self.post.pk}/applications/",
-            {"message": "첫 번째 지원"},
+            {"role": "BACKEND", "message": "첫 번째 지원"},
             format="json",
         )
         res = self.client.post(
             f"/api/v1/recruitment/{self.post.pk}/applications/",
-            {"message": "두 번째 지원"},
+            {"role": "ML", "message": "두 번째 지원"},
             format="json",
         )
         self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
@@ -161,14 +171,14 @@ class ProjectApplicationTest(RecruitmentTestCase):
     def test_비로그인_지원_불가(self):
         res = self.client.post(
             f"/api/v1/recruitment/{self.post.pk}/applications/",
-            {"message": "비로그인 지원"},
+            {"role": "BACKEND", "message": "비로그인 지원"},
             format="json",
         )
         self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_지원_목록_작성자만_조회_가능(self):
         ProjectApplication.objects.create(
-            post=self.post, applicant=self.applicant, message="지원합니다."
+            post=self.post, applicant=self.applicant, role="BACKEND", message="지원합니다."
         )
         self.client.force_authenticate(user=self.author)
         res = self.client.get(f"/api/v1/recruitment/{self.post.pk}/applications/")
@@ -189,6 +199,7 @@ class ProjectApplicationAcceptTest(RecruitmentTestCase):
         self.application = ProjectApplication.objects.create(
             post=self.post,
             applicant=self.applicant,
+            role="BACKEND",
             message="지원합니다.",
         )
 
@@ -196,7 +207,6 @@ class ProjectApplicationAcceptTest(RecruitmentTestCase):
         self.client.force_authenticate(user=self.author)
         res = self.client.post(
             f"/api/v1/recruitment/{self.post.pk}/applications/{self.application.pk}/accept/",
-            {"role": "BACKEND"},
             format="json",
         )
         self.assertEqual(res.status_code, status.HTTP_200_OK)
@@ -204,11 +214,19 @@ class ProjectApplicationAcceptTest(RecruitmentTestCase):
             ProjectMember.objects.filter(post=self.post, user=self.applicant).exists()
         )
 
+    def test_수락_시_지원_역할이_ProjectMember_역할로_반영(self):
+        self.client.force_authenticate(user=self.author)
+        self.client.post(
+            f"/api/v1/recruitment/{self.post.pk}/applications/{self.application.pk}/accept/",
+            format="json",
+        )
+        member = ProjectMember.objects.get(post=self.post, user=self.applicant)
+        self.assertEqual(member.role, self.application.role)
+
     def test_수락_시_지원_상태_변경(self):
         self.client.force_authenticate(user=self.author)
         self.client.post(
             f"/api/v1/recruitment/{self.post.pk}/applications/{self.application.pk}/accept/",
-            {"role": "BACKEND"},
             format="json",
         )
         self.application.refresh_from_db()
@@ -218,7 +236,6 @@ class ProjectApplicationAcceptTest(RecruitmentTestCase):
         self.client.force_authenticate(user=self.author)
         self.client.post(
             f"/api/v1/recruitment/{self.post.pk}/applications/{self.application.pk}/accept/",
-            {"role": "BACKEND"},
             format="json",
         )
         accumulated = OpenSource.objects.filter(
@@ -231,16 +248,6 @@ class ProjectApplicationAcceptTest(RecruitmentTestCase):
         self.client.force_authenticate(user=self.other)
         res = self.client.post(
             f"/api/v1/recruitment/{self.post.pk}/applications/{self.application.pk}/accept/",
-            {"role": "BACKEND"},
             format="json",
         )
         self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN)
-
-    def test_역할_없이_수락_불가(self):
-        self.client.force_authenticate(user=self.author)
-        res = self.client.post(
-            f"/api/v1/recruitment/{self.post.pk}/applications/{self.application.pk}/accept/",
-            {},
-            format="json",
-        )
-        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)

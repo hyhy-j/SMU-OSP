@@ -85,9 +85,17 @@ class ProjectApplicationList(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        role = request.data.get("role")
+        if not role:
+            return Response(
+                {"error": "지원 역할(role)을 선택해주세요."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         application = ProjectApplication.objects.create(
             post=post,
             applicant=request.user,
+            role=role,
             message=request.data.get("message", ""),
         )
         serializer = ProjectApplicationSerializer(application)
@@ -121,20 +129,13 @@ class ProjectApplicationAccept(APIView):
         except ProjectApplication.DoesNotExist:
             raise NotFound
 
-        role = request.data.get("role")
-        if not role:
-            return Response(
-                {"error": "역할(role)을 지정해주세요."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
         application.status = "ACCEPTED"
         application.save()
 
         ProjectMember.objects.get_or_create(
             post=post,
             user=application.applicant,
-            defaults={"role": role},
+            defaults={"role": application.role},
         )
 
         return Response(
