@@ -302,3 +302,78 @@ class ProjectApplicationRejectTest(RecruitmentTestCase):
             format="json",
         )
         self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN)
+
+
+class AutoCloseTest(RecruitmentTestCase):
+    """자동 마감 로직"""
+
+    def test_모든_역할_인원_충족_시_CLOSED(self):
+        RecruitmentPostRole.objects.filter(post=self.post).update(max_count=1)
+
+        application = ProjectApplication.objects.create(
+            post=self.post, applicant=self.applicant, role="BACKEND"
+        )
+        second_applicant = User.objects.create_user(
+            username="applicant2",
+            password="testpass123!",
+            github_email="a2@smu.ac.kr",
+            name="지원자2",
+            student_id=20240004,
+            major="컴퓨터과학",
+        )
+        application2 = ProjectApplication.objects.create(
+            post=self.post, applicant=second_applicant, role="ML"
+        )
+
+        self.client.force_authenticate(user=self.author)
+        self.client.post(
+            f"/api/v1/recruitment/{self.post.pk}/applications/{application.pk}/accept/",
+            format="json",
+        )
+        self.client.post(
+            f"/api/v1/recruitment/{self.post.pk}/applications/{application2.pk}/accept/",
+            format="json",
+        )
+
+        self.post.refresh_from_db()
+        self.assertEqual(self.post.status, "CLOSED")
+
+    def test_일부_역할_미충족_시_OPEN_유지(self):
+        RecruitmentPostRole.objects.filter(post=self.post, role="BACKEND").update(max_count=1)
+        RecruitmentPostRole.objects.filter(post=self.post, role="ML").update(max_count=2)
+
+        application = ProjectApplication.objects.create(
+            post=self.post, applicant=self.applicant, role="BACKEND"
+        )
+        self.client.force_authenticate(user=self.author)
+        self.client.post(
+            f"/api/v1/recruitment/{self.post.pk}/applications/{application.pk}/accept/",
+            format="json",
+        )
+
+        self.post.refresh_from_db()
+        self.assertEqual(self.post.status, "OPEN")
+
+    def test_마감일_지난_게시글_자동_CLOSED(self):
+        from django.utils import timezone
+        from recruitment.tasks import close_expired_posts
+
+        self.post.deadline = timezone.now() - timezone.timedelta(hours=1)
+        self.post.save()
+
+        close_expired_posts()
+
+        self.post.refresh_from_db()
+        self.assertEqual(self.post.status, "CLOSED")
+
+    def test_마감일_미도달_게시글_OPEN_유지(self):
+        from django.utils import timezone
+        from recruitment.tasks import close_expired_posts
+
+        self.post.deadline = timezone.now() + timezone.timedelta(hours=1)
+        self.post.save()
+
+        close_expired_posts()
+
+        self.post.refresh_from_db()
+        self.assertEqual(self.post.status, "OPEN")

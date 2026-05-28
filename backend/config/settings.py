@@ -197,6 +197,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "users.tasks.daily_update",
         "schedule": crontab(minute="0", hour="0,6,12,18"),
     },
+    "close-expired-recruitment-posts": {
+        "task": "recruitment.tasks.close_expired_posts",
+        "schedule": crontab(minute="0", hour="*"),
+    },
 }
 
 # SECURE_SSL_REDIRECT = True

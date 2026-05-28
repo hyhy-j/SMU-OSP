@@ -4,7 +4,7 @@ from rest_framework import status
 from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.permissions import IsAuthenticatedOrReadOnly, IsAuthenticated
 
-from .models import RecruitmentPost, ProjectApplication, ProjectMember
+from .models import RecruitmentPost, ProjectApplication, ProjectMember, RecruitmentPostRole
 from .serializers import (
     RecruitmentPostListSerializer,
     RecruitmentPostCreateSerializer,
@@ -138,10 +138,23 @@ class ProjectApplicationAccept(APIView):
             defaults={"role": application.role},
         )
 
+        self._check_and_close_if_full(post)
+
         return Response(
             {"message": f"{application.applicant.username}님이 수락되었습니다."},
             status=status.HTTP_200_OK,
         )
+
+    def _check_and_close_if_full(self, post):
+        roles = RecruitmentPostRole.objects.filter(post=post)
+        for role_obj in roles:
+            filled = ProjectMember.objects.filter(
+                post=post, role=role_obj.role
+            ).count()
+            if filled < role_obj.max_count:
+                return
+        post.status = "CLOSED"
+        post.save()
 
 
 class ProjectApplicationReject(APIView):
