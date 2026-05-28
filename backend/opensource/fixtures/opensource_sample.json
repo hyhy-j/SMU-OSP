@@ -1,0 +1,142 @@
+[
+  {
+    "model": "opensource.opensource",
+    "pk": 1,
+    "fields": {
+      "name": "LangChain",
+      "category": "FRAMEWORK",
+      "description_ko": "LLM 기반 애플리케이션 개발을 위한 프레임워크. 체인, 에이전트, 메모리 등의 컴포넌트를 제공한다.",
+      "use_case": "RAG 챗봇, AI 에이전트, 문서 검색",
+      "difficulty": "INTERMEDIATE",
+      "github_url": "https://github.com/langchain-ai/langchain",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "opensource.opensource",
+    "pk": 2,
+    "fields": {
+      "name": "FastAPI",
+      "category": "FRAMEWORK",
+      "description_ko": "Python 기반의 빠르고 현대적인 API 서버 프레임워크. 자동 문서화와 타입 힌트를 지원한다.",
+      "use_case": "REST API 서버 구축, 백엔드 개발",
+      "difficulty": "BEGINNER",
+      "github_url": "https://github.com/fastapi/fastapi",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "opensource.opensource",
+    "pk": 3,
+    "fields": {
+      "name": "Whisper",
+      "category": "AI_MODEL",
+      "description_ko": "OpenAI가 개발한 음성 인식 모델. 다국어 음성을 텍스트로 변환한다.",
+      "use_case": "음성 인식, 자막 생성, 강의 녹음 변환",
+      "difficulty": "INTERMEDIATE",
+      "github_url": "https://github.com/openai/whisper",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "opensource.opensource",
+    "pk": 4,
+    "fields": {
+      "name": "Stable Diffusion",
+      "category": "AI_MODEL",
+      "description_ko": "텍스트 설명을 기반으로 이미지를 생성하는 딥러닝 모델.",
+      "use_case": "이미지 생성, 포스터 제작, 디자인 보조",
+      "difficulty": "INTERMEDIATE",
+      "github_url": "https://github.com/CompVis/stable-diffusion",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "opensource.opensource",
+    "pk": 5,
+    "fields": {
+      "name": "FAISS",
+      "category": "UTILITY",
+      "description_ko": "Meta가 개발한 고속 벡터 유사도 검색 라이브러리. 대규모 임베딩 검색에 사용된다.",
+      "use_case": "벡터 검색, RAG 구현, 추천 시스템",
+      "difficulty": "ADVANCED",
+      "github_url": "https://github.com/facebookresearch/faiss",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "opensource.opensource",
+    "pk": 6,
+    "fields": {
+      "name": "LLaMA",
+      "category": "AI_MODEL",
+      "description_ko": "Meta가 개발한 오픈소스 대형 언어 모델. 로컬 환경에서 실행 가능하다.",
+      "use_case": "챗봇, 문서 요약, 텍스트 생성",
+      "difficulty": "ADVANCED",
+      "github_url": "https://github.com/meta-llama/llama",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "opensource.opensource",
+    "pk": 7,
+    "fields": {
+      "name": "Streamlit",
+      "category": "FRAMEWORK",
+      "description_ko": "Python 코드만으로 데이터 앱과 웹 인터페이스를 빠르게 만들 수 있는 프레임워크.",
+      "use_case": "데이터 시각화 앱, ML 데모 페이지 제작",
+      "difficulty": "BEGINNER",
+      "github_url": "https://github.com/streamlit/streamlit",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "opensource.opensource",
+    "pk": 8,
+    "fields": {
+      "name": "Hugging Face Transformers",
+      "category": "FRAMEWORK",
+      "description_ko": "사전 학습된 NLP 모델을 쉽게 불러오고 활용할 수 있는 라이브러리.",
+      "use_case": "텍스트 분류, 번역, 요약, 감성 분석",
+      "difficulty": "INTERMEDIATE",
+      "github_url": "https://github.com/huggingface/transformers",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "opensource.opensource",
+    "pk": 9,
+    "fields": {
+      "name": "OpenCV",
+      "category": "UTILITY",
+      "description_ko": "이미지 및 영상 처리를 위한 오픈소스 컴퓨터 비전 라이브러리.",
+      "use_case": "이미지 처리, 얼굴 인식, 영상 분석",
+      "difficulty": "INTERMEDIATE",
+      "github_url": "https://github.com/opencv/opencv",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "opensource.opensource",
+    "pk": 10,
+    "fields": {
+      "name": "Supabase",
+      "category": "UTILITY",
+      "description_ko": "Firebase 대안의 오픈소스 백엔드 플랫폼. DB, 인증, 스토리지를 제공한다.",
+      "use_case": "백엔드 빠른 구축, 실시간 DB, 인증 서비스",
+      "difficulty": "BEGINNER",
+      "github_url": "https://github.com/supabase/supabase",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  }
+]

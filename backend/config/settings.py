@@ -52,6 +52,8 @@ CUSTOM_APPS = [
     "common.apps.CommonConfig",
     "users.apps.UsersConfig",
     "posts.apps.PostsConfig",
+    "opensource.apps.OpensourceConfig",
+    "recruitment.apps.RecruitmentConfig",
 ]
 
 SYSTEM_APPS = [

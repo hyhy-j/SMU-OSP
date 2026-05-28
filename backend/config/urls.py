@@ -24,6 +24,8 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/v1/users/", include("users.urls")),
     path("api/v1/posts/", include("posts.urls")),
+    path("api/v1/opensource/", include("opensource.urls")),
+    path("api/v1/recruitment/", include("recruitment.urls")),
 ]
 
 if settings.DEBUG:
