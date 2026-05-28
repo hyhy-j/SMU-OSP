@@ -33,6 +33,7 @@ class RecruitmentPost(CommonModel):
     status = models.CharField(
         max_length=10, choices=StatusChoice, default=StatusChoice.OPEN
     )
+    deadline = models.DateTimeField(null=True, blank=True)
     open_sources = models.ManyToManyField(
         OpenSource,
         through="RecruitmentPostOpenSource",
@@ -64,6 +65,7 @@ class RecruitmentPostRole(CommonModel):
         RecruitmentPost, on_delete=models.CASCADE, related_name="roles"
     )
     role = models.CharField(max_length=20, choices=RoleChoice)
+    max_count = models.PositiveIntegerField(default=1)
 
     class Meta:
         unique_together = ("post", "role")
