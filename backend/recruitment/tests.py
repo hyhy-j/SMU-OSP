@@ -251,3 +251,54 @@ class ProjectApplicationAcceptTest(RecruitmentTestCase):
             format="json",
         )
         self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN)
+
+
+class ProjectApplicationRejectTest(RecruitmentTestCase):
+    """거절 흐름"""
+
+    def setUp(self):
+        super().setUp()
+        self.application = ProjectApplication.objects.create(
+            post=self.post,
+            applicant=self.applicant,
+            role="BACKEND",
+            message="지원합니다.",
+        )
+
+    def test_거절_시_상태_REJECTED_변경(self):
+        self.client.force_authenticate(user=self.author)
+        res = self.client.post(
+            f"/api/v1/recruitment/{self.post.pk}/applications/{self.application.pk}/reject/",
+            format="json",
+        )
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.application.refresh_from_db()
+        self.assertEqual(self.application.status, "REJECTED")
+
+    def test_거절_시_ProjectMember_미생성(self):
+        self.client.force_authenticate(user=self.author)
+        self.client.post(
+            f"/api/v1/recruitment/{self.post.pk}/applications/{self.application.pk}/reject/",
+            format="json",
+        )
+        self.assertFalse(
+            ProjectMember.objects.filter(post=self.post, user=self.applicant).exists()
+        )
+
+    def test_이미_처리된_지원_거절_불가(self):
+        self.application.status = "ACCEPTED"
+        self.application.save()
+        self.client.force_authenticate(user=self.author)
+        res = self.client.post(
+            f"/api/v1/recruitment/{self.post.pk}/applications/{self.application.pk}/reject/",
+            format="json",
+        )
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_제3자_거절_불가(self):
+        self.client.force_authenticate(user=self.other)
+        res = self.client.post(
+            f"/api/v1/recruitment/{self.post.pk}/applications/{self.application.pk}/reject/",
+            format="json",
+        )
+        self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN)

@@ -9,4 +9,8 @@ urlpatterns = [
         "<int:pk>/applications/<int:application_id>/accept/",
         views.ProjectApplicationAccept.as_view(),
     ),
+    path(
+        "<int:pk>/applications/<int:application_id>/reject/",
+        views.ProjectApplicationReject.as_view(),
+    ),
 ]

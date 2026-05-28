@@ -142,3 +142,37 @@ class ProjectApplicationAccept(APIView):
             {"message": f"{application.applicant.username}님이 수락되었습니다."},
             status=status.HTTP_200_OK,
         )
+
+
+class ProjectApplicationReject(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk, application_id):
+        try:
+            post = RecruitmentPost.objects.get(pk=pk)
+        except RecruitmentPost.DoesNotExist:
+            raise NotFound
+
+        if post.author != request.user:
+            raise PermissionDenied
+
+        try:
+            application = ProjectApplication.objects.get(
+                pk=application_id, post=post
+            )
+        except ProjectApplication.DoesNotExist:
+            raise NotFound
+
+        if application.status != "PENDING":
+            return Response(
+                {"error": "대기 중인 지원만 거절할 수 있습니다."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        application.status = "REJECTED"
+        application.save()
+
+        return Response(
+            {"message": f"{application.applicant.username}님의 지원이 거절되었습니다."},
+            status=status.HTTP_200_OK,
+        )
